@@ -1,0 +1,7 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 360 240" width="400" height="300">
+  <rect width="100%" height="100%" fill="#fff"/>
+  <rect x="70" y="40" width="220" height="160" rx="16" fill="#eef2ff" stroke="#d1d7ff"/>
+  <rect x="110" y="68" width="140" height="104" rx="10" fill="#fff" />
+  <circle cx="180" cy="120" r="20" fill="#dbeafe" />
+  <text x="180" y="210" font-size="18" text-anchor="middle" font-family="Arial" fill="#111">PlayStation 5</text>
+</svg>

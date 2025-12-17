@@ -1,0 +1,551 @@
+<div class="categories-container">
+  <!-- Header avec statistiques -->
+  <div class="header">
+    <div class="header-content">
+      <h1>
+        <i class="fas fa-tags"></i>
+        Catalogue par Catégories
+      </h1>
+      <p class="subtitle">Explorez et gérez vos produits organisés par catégories</p>
+    </div>
+    
+    <div class="stats-container">
+      <div class="stat-card">
+        <div class="stat-icon">
+          <i class="fas fa-boxes"></i>
+        </div>
+        <div class="stat-info">
+          <h3>{{getTotalProducts()}}</h3>
+          <p>Produits</p>
+        </div>
+      </div>
+      
+      <div class="stat-card">
+        <div class="stat-icon">
+          <i class="fas fa-layer-group"></i>
+        </div>
+        <div class="stat-info">
+          <h3>{{getTotalCategories()}}</h3>
+          <p>Catégories</p>
+        </div>
+      </div>
+      
+      <div class="stat-card">
+        <div class="stat-icon">
+          <i class="fas fa-warehouse"></i>
+        </div>
+        <div class="stat-info">
+          <h3>{{getTotalStock()}}</h3>
+          <p>En stock</p>
+        </div>
+      </div>
+      
+      <div class="stat-card">
+        <div class="stat-icon">
+          <i class="fas fa-percentage"></i>
+        </div>
+        <div class="stat-info">
+          <h3>{{getProductsOnSale()}}</h3>
+          <p>En promotion</p>
+        </div>
+      </div>
+      
+      <div class="stat-card">
+        <div class="stat-icon">
+          <i class="fas fa-chart-line"></i>
+        </div>
+        <div class="stat-info">
+          <h3>{{getTotalValue() | number:'1.0-0'}} DT</h3>
+          <p>Valeur totale</p>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- Barre de contrôle -->
+  <div class="controls-bar">
+    <div class="search-container">
+      <div class="search-box">
+        <i class="fas fa-search"></i>
+        <input 
+          type="text" 
+          [(ngModel)]="searchQuery" 
+          (input)="onSearch()"
+          placeholder="Rechercher un produit, une catégorie..." 
+          class="search-input"
+        >
+      </div>
+      
+      <button class="refresh-btn" (click)="refreshProducts()" [disabled]="loading">
+        <i class="fas fa-sync-alt" [class.spinning]="loading"></i>
+        {{loading ? 'Chargement...' : 'Rafraîchir'}}
+      </button>
+    </div>
+    
+    <div class="filters-container">
+      <div class="filter-group">
+        <label><i class="fas fa-sort-amount-down"></i> Trier par:</label>
+        <div class="sort-buttons">
+          <button 
+            class="sort-btn" 
+            [class.active]="sortBy === 'name'"
+            (click)="changeSort('name')"
+          >
+            <i class="fas fa-sort-alpha-down"></i> Nom
+          </button>
+          <button 
+            class="sort-btn" 
+            [class.active]="sortBy === 'price'"
+            (click)="changeSort('price')"
+          >
+            <span class="dt-symbol">DT</span> Prix
+          </button>
+          <button 
+            class="sort-btn" 
+            [class.active]="sortBy === 'rating'"
+            (click)="changeSort('rating')"
+          >
+            <i class="fas fa-star"></i> Note
+          </button>
+        </div>
+      </div>
+      
+      <div class="view-toggle">
+        <button 
+          class="view-btn" 
+          [class.active]="viewMode === 'grid'"
+          (click)="toggleViewMode()"
+        >
+          <i class="fas fa-th-large"></i> Grille
+        </button>
+        <button 
+          class="view-btn" 
+          [class.active]="viewMode === 'list'"
+          (click)="toggleViewMode()"
+        >
+          <i class="fas fa-list"></i> Liste
+        </button>
+      </div>
+    </div>
+  </div>
+
+  <!-- Contenu principal -->
+  <div class="main-content">
+    <!-- Catégories -->
+    <div class="categories-sidebar">
+      <h3>
+        <i class="fas fa-filter"></i>
+        Catégories
+      </h3>
+      
+      <div class="category-list">
+        <div 
+          class="category-item" 
+          [class.active]="isCategoryActive('all')"
+          (click)="selectCategory('all')"
+        >
+          <div class="category-icon" style="background: #F5E6D3; color: #8B6B61;">
+            <i class="fas fa-th"></i>
+          </div>
+          <span class="category-name">Tous les produits</span>
+          <span class="category-count">{{getAllProductsCount()}}</span>
+        </div>
+        
+        <ng-container *ngFor="let category of categories">
+          <div 
+            *ngIf="category.name !== 'all'"
+            class="category-item" 
+            [class.active]="isCategoryActive(category.name)"
+            (click)="selectCategory(category.name)"
+          >
+            <div class="category-icon" [style.background]="category.color" [style.color]="'#8B6B61'">
+              <i [class]="category.icon"></i>
+            </div>
+            <span class="category-name">{{category.name}}</span>
+            <span class="category-count">{{getCategoryCount(category.name)}}</span>
+          </div>
+        </ng-container>
+      </div>
+      
+      <!-- Résumé des statistiques -->
+      <div class="categories-summary">
+        <h4>
+          <i class="fas fa-chart-pie"></i>
+          Résumé
+        </h4>
+        <div class="summary-item">
+          <span>Note moyenne:</span>
+          <span class="summary-value">{{getAverageRating()}}/5</span>
+        </div>
+        <div class="summary-item">
+          <span>Stock faible:</span>
+          <span class="summary-value warning">{{getLowStockProducts()}} produits</span>
+        </div>
+        <div class="summary-item">
+          <span>En promotion:</span>
+          <span class="summary-value">{{getProductsOnSale()}} produits</span>
+        </div>
+        <div class="summary-item">
+          <span>Valeur totale:</span>
+          <span class="summary-value">{{getTotalValue() | number:'1.0-0'}} DT</span>
+        </div>
+      </div>
+    </div>
+
+    <!-- Produits -->
+    <div class="products-section">
+      <!-- En-tête des produits -->
+      <div class="products-header">
+        <h3>
+          <i class="fas fa-box-open"></i>
+          Produits 
+          <span class="product-count">({{filteredProducts.length}} résultats)</span>
+        </h3>
+        
+        <div class="selected-category">
+          <span *ngIf="selectedCategory !== 'all'">
+            <i class="fas fa-folder-open"></i> Catégorie: <strong>{{selectedCategory}}</strong>
+          </span>
+          <span *ngIf="searchQuery">
+            <i class="fas fa-search"></i> Recherche: <strong>"{{searchQuery}}"</strong>
+          </span>
+          <span *ngIf="selectedCategory === 'all' && !searchQuery">
+            <i class="fas fa-eye"></i> Tous les produits
+          </span>
+        </div>
+      </div>
+
+      <!-- État de chargement -->
+      <div *ngIf="loading" class="loading-container">
+        <div class="spinner"></div>
+        <p>Chargement des produits...</p>
+      </div>
+
+      <!-- Aucun produit -->
+      <div *ngIf="!loading && filteredProducts.length === 0" class="empty-state">
+        <i class="fas fa-box-open fa-3x"></i>
+        <h4>Aucun produit trouvé</h4>
+        <p>Aucun produit ne correspond à votre recherche ou filtre.</p>
+        <button class="btn-primary" (click)="selectCategory('all'); searchQuery = ''; filterProducts()">
+          <i class="fas fa-eye"></i>
+          Voir tous les produits
+        </button>
+      </div>
+
+      <!-- Vue Grille -->
+      <div *ngIf="!loading && viewMode === 'grid'" class="products-grid">
+        <div *ngFor="let product of filteredProducts" class="product-card">
+          <!-- Badge promotion -->
+          <div *ngIf="product.isOnSale" class="sale-badge">
+            -{{product.discountPercentage}}%
+          </div>
+          
+          <!-- Statut stock -->
+          <div class="stock-badge" [class]="getStatusClass(product.status)">
+            {{getStatusText(product.status)}}
+          </div>
+          
+          <!-- Image produit -->
+          <div class="product-image">
+            <img [src]="getProductImage(product)" [alt]="product.name" loading="lazy">
+            <div *ngIf="product.isOnSale" class="sale-overlay">
+              <i class="fas fa-tag"></i> PROMOTION
+            </div>
+            
+            <!-- Bouton de suppression overlay -->
+            <button class="delete-btn-overlay" (click)="confirmDelete(product)" title="Supprimer ce produit">
+              <i class="fas fa-trash"></i>
+            </button>
+          </div>
+          
+          <!-- Infos produit -->
+          <div class="product-info">
+            <!-- Catégorie -->
+            <div class="product-category">
+              <i class="fas fa-tag"></i>
+              {{product.category}}
+            </div>
+            
+            <!-- Nom produit -->
+            <h4 class="product-name">{{product.name}}</h4>
+            
+            <!-- Description -->
+            <p class="product-description">{{product.description}}</p>
+            
+            <!-- Marque et SKU -->
+            <div class="product-meta">
+              <span class="product-brand">
+                <i class="fas fa-copyright"></i>
+                {{product.brand}}
+              </span>
+              <span class="product-sku">
+                <i class="fas fa-barcode"></i>
+                {{product.sku}}
+              </span>
+            </div>
+            
+            <!-- Prix -->
+            <div class="product-price">
+              <span class="current-price">{{product.price | number:'1.2-2'}} DT</span>
+              <span *ngIf="product.isOnSale" class="regular-price">
+                {{product.regularPrice | number:'1.2-2'}} DT
+              </span>
+            </div>
+            
+            <!-- Note et stock -->
+            <div class="product-stats">
+              <div class="product-rating">
+                <span *ngFor="let star of getStars(product.rating)">
+                  <i *ngIf="star === 1" class="fas fa-star"></i>
+                  <i *ngIf="star === 0" class="far fa-star"></i>
+                </span>
+                <span class="rating-value">{{product.rating}}</span>
+              </div>
+              <div class="product-stock">
+                <i class="fas fa-warehouse"></i>
+                {{product.stock}} unités
+              </div>
+            </div>
+            
+            <!-- Date mise à jour -->
+            <div class="product-updated">
+              <i class="fas fa-calendar-alt"></i>
+              Mis à jour: {{product.lastUpdated}}
+            </div>
+            
+            <!-- Actions -->
+            <div class="product-actions">
+              <button class="btn-details" (click)="viewDetails(product)">
+                <i class="fas fa-eye"></i>
+                Détails
+              </button>
+              <button class="btn-cart" (click)="addToCart(product)">
+                <i class="fas fa-cart-plus"></i>
+                Panier
+              </button>
+              <!-- Bouton de suppression principal -->
+              <button class="btn-delete" (click)="confirmDelete(product)">
+                <i class="fas fa-trash"></i>
+                Supprimer
+              </button>
+            </div>
+          </div>
+        </div>
+      </div>
+
+      <!-- Vue Liste -->
+      <div *ngIf="!loading && viewMode === 'list'" class="products-list">
+        <table class="products-table">
+          <thead>
+            <tr>
+              <th>Produit</th>
+              <th>Catégorie</th>
+              <th>Marque</th>
+              <th>Prix</th>
+              <th>Stock</th>
+              <th>Statut</th>
+              <th>Note</th>
+              <th>Actions</th>
+            </tr>
+          </thead>
+          <tbody>
+            <tr *ngFor="let product of filteredProducts">
+              <!-- Produit -->
+              <td class="product-cell">
+                <div class="product-list-info">
+                  <img [src]="getProductImage(product)" [alt]="product.name" class="list-image">
+                  <div>
+                    <strong>{{product.name}}</strong>
+                    <p class="list-description">{{product.description | slice:0:80}}...</p>
+                    <small class="list-sku"><i class="fas fa-barcode"></i> SKU: {{product.sku}}</small>
+                  </div>
+                </div>
+              </td>
+              
+              <!-- Catégorie -->
+              <td>
+                <span class="category-tag" [style.background]="getCategoryColor(product.category)" [style.color]="'#8B6B61'">
+                  <i [class]="getCategoryIcon(product.category)"></i>
+                  {{product.category}}
+                </span>
+              </td>
+              
+              <!-- Marque -->
+              <td>
+                <span class="brand-tag">
+                  <i class="fas fa-copyright"></i> {{product.brand}}
+                </span>
+              </td>
+              
+              <!-- Prix -->
+              <td>
+                <div class="price-cell">
+                  <span class="current-price">{{product.price | number:'1.2-2'}} DT</span>
+                  <span *ngIf="product.isOnSale" class="discount-info">
+                    <span class="old-price">{{product.regularPrice | number:'1.2-2'}} DT</span>
+                    <span class="discount-tag">-{{product.discountPercentage}}%</span>
+                  </span>
+                </div>
+              </td>
+              
+              <!-- Stock -->
+              <td>
+                <div class="stock-cell">
+                  <i class="fas fa-warehouse"></i>
+                  {{product.stock}} unités
+                </div>
+              </td>
+              
+              <!-- Statut -->
+              <td>
+                <span class="status-badge" [class]="getStatusClass(product.status)">
+                  {{getStatusText(product.status)}}
+                </span>
+              </td>
+              
+              <!-- Note -->
+              <td>
+                <div class="rating-cell">
+                  <div class="stars">
+                    <span *ngFor="let star of getStars(product.rating)">
+                      <i *ngIf="star === 1" class="fas fa-star"></i>
+                      <i *ngIf="star === 0" class="far fa-star"></i>
+                    </span>
+                  </div>
+                  <span class="rating-value">{{product.rating}}</span>
+                </div>
+              </td>
+              
+              <!-- Actions -->
+              <td>
+                <div class="action-buttons">
+                  <button class="btn-icon" (click)="viewDetails(product)" title="Voir détails">
+                    <i class="fas fa-eye"></i>
+                  </button>
+                  <button class="btn-icon" (click)="addToCart(product)" title="Ajouter au panier">
+                    <i class="fas fa-cart-plus"></i>
+                  </button>
+                  <!-- Bouton de suppression dans la vue liste -->
+                  <button class="btn-icon btn-danger-icon" (click)="confirmDelete(product)" title="Supprimer">
+                    <i class="fas fa-trash"></i>
+                  </button>
+                </div>
+              </td>
+            </tr>
+          </tbody>
+        </table>
+      </div>
+
+      <!-- Pagination -->
+      <div *ngIf="!loading && filteredProducts.length > 0" class="pagination">
+        <div class="pagination-info">
+          <i class="fas fa-info-circle"></i>
+          Affichage de {{filteredProducts.length}} produits
+        </div>
+        
+        <!-- Afficher le tri actuel -->
+        <div class="current-sort">
+          <i class="fas fa-sort-amount-down"></i>
+          Trié par: 
+          <strong *ngIf="sortBy === 'name'">Nom</strong>
+          <strong *ngIf="sortBy === 'price'">Prix</strong>
+          <strong *ngIf="sortBy === 'rating'">Note</strong>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- Modal de confirmation de suppression -->
+  <div class="modal-overlay" *ngIf="showDeleteConfirm">
+    <div class="modal-content">
+      <div class="modal-header">
+        <h3>
+          <i class="fas fa-exclamation-triangle"></i>
+          Confirmer la suppression
+        </h3>
+        <button class="modal-close" (click)="cancelDelete()">&times;</button>
+      </div>
+      
+      <div class="modal-body">
+        <div class="delete-warning">
+          <p class="warning-text">
+            Êtes-vous sûr de vouloir supprimer définitivement ce produit ?
+          </p>
+          
+          <div class="product-preview" *ngIf="productToDelete">
+            <div class="preview-image">
+              <img [src]="getProductImage(productToDelete)" [alt]="productToDelete.name" />
+            </div>
+            <div class="preview-details">
+              <h4>{{productToDelete.name}}</h4>
+              <div class="preview-info-grid">
+                <div class="preview-info-item">
+                  <span class="info-label">Catégorie:</span>
+                  <span class="info-value">{{productToDelete.category}}</span>
+                </div>
+                <div class="preview-info-item">
+                  <span class="info-label">SKU:</span>
+                  <span class="info-value">{{productToDelete.sku}}</span>
+                </div>
+                <div class="preview-info-item">
+                  <span class="info-label">Marque:</span>
+                  <span class="info-value">{{productToDelete.brand}}</span>
+                </div>
+                <div class="preview-info-item">
+                  <span class="info-label">Prix:</span>
+                  <span class="info-value">{{productToDelete.price | number:'1.2-2'}} DT</span>
+                </div>
+                <div class="preview-info-item">
+                  <span class="info-label">Stock:</span>
+                  <span class="info-value">{{productToDelete.stock}} unités</span>
+                </div>
+                <div class="preview-info-item">
+                  <span class="info-label">Statut:</span>
+                  <span class="info-value status-badge" [class]="getStatusClass(productToDelete.status)">
+                    {{getStatusText(productToDelete.status)}}
+                  </span>
+                </div>
+              </div>
+            </div>
+          </div>
+          
+          <div class="warning-actions">
+            <div class="warning-icon">
+              <i class="fas fa-exclamation-circle"></i>
+            </div>
+            <p class="warning-message">
+              <strong>Attention :</strong> Cette action est irréversible. Le produit sera définitivement supprimé de votre catalogue.
+            </p>
+          </div>
+        </div>
+      </div>
+      
+      <div class="modal-footer">
+        <button class="btn-secondary" (click)="cancelDelete()">
+          <i class="fas fa-times"></i>
+          Annuler
+        </button>
+        <button class="btn-danger" (click)="deleteProduct()">
+          <i class="fas fa-trash"></i>
+          Supprimer définitivement
+        </button>
+      </div>
+    </div>
+  </div>
+
+  <!-- Message d'information -->
+  <div *ngIf="filteredProducts.length > 0" class="info-message">
+    <i class="fas fa-info-circle"></i>
+    <div class="info-content">
+      <p>
+        <strong>Synchronisation en temps réel :</strong> 
+        Tout produit ajouté dans la section "Produits" apparaît automatiquement ici.
+        {{getTotalProducts()}} produits synchronisés.
+      </p>
+      <div class="delete-info">
+        <i class="fas fa-trash-alt"></i>
+        <span>Pour supprimer un produit, cliquez sur l'icône <i class="fas fa-trash"></i> dans la carte ou le tableau.</span>
+      </div>
+    </div>
+  </div>
+</div>

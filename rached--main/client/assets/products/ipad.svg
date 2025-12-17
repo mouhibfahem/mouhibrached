@@ -1,0 +1,6 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="400" height="300" viewBox="0 0 400 300">
+  <rect width="100%" height="100%" fill="#f8fafc"/>
+  <rect x="140" y="30" width="120" height="220" rx="12" fill="#eef2ff" stroke="#d1d7ff"/>
+  <rect x="165" y="45" width="70" height="170" rx="6" fill="#ffffff" />
+  <text x="200" y="270" font-size="18" text-anchor="middle" fill="#6b7280" font-family="Arial">iPad</text>
+</svg>

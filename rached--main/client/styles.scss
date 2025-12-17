@@ -1,0 +1,55 @@
+// You can add global styles to this file, and also import other style files
+
+// Add Bootstrap style overrides here
+$primary: #026fbd;
+
+@import '../node_modules/bootstrap/scss/bootstrap';
+
+// Add global app styles here
+body {
+  /* Avoid fixed vertical margins that may cause layout clipping in some viewports */
+  margin: 0;
+  min-height: 100vh;
+  background: #fff;
+  -webkit-font-smoothing: antialiased;
+  -moz-osx-font-smoothing: grayscale;
+}
+
+/* Small helper so the dashboard content can use full width */
+.container-fluid {
+  padding-left: 18px;
+  padding-right: 18px;
+}
+
+/* Dark theme overrides */
+body.theme-dark {
+  background: #0f1720;
+  color: #e6eef6;
+}
+
+body.theme-dark .sidebar {
+  background: linear-gradient(180deg, #0b1220 0%, #111827 100%);
+  color: #cbd5e1;
+}
+
+body.theme-dark .card, body.theme-dark .card.small, body.theme-dark .table-container {
+  background: #0b1220;
+  color: #e6eef6;
+  border-color: rgba(255,255,255,0.06);
+  box-shadow: 0 6px 18px rgba(0,0,0,0.6);
+}
+
+body.theme-dark .data-table th, body.theme-dark .data-table td {
+  color: #e6eef6;
+}
+
+body.theme-dark .search-box input, body.theme-dark .date-display {
+  background: rgba(255,255,255,0.03);
+  color: #e6eef6;
+  border-color: rgba(255,255,255,0.05);
+}
+
+
+.input-group {
+  margin-bottom: 15px;
+}

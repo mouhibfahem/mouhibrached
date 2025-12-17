@@ -1,0 +1,460 @@
+<div class="produits-container">
+  <!-- En-tête avec navigation -->
+  <div class="produits-header">
+    <div class="header-left">
+      <button class="btn-back" (click)="goToDashboard()">
+        <i class="fas fa-arrow-left"></i> Retour au Dashboard
+      </button>
+      <div class="header-title">
+        <h1><i class="fas fa-box"></i> Gestion des Produits</h1>
+        <p class="subtitle">Gérez votre catalogue de produits</p>
+      </div>
+    </div>
+    
+    <div class="header-actions">
+      <button class="btn btn-primary" (click)="openAddModal()">
+        <i class="fas fa-plus"></i> Nouveau Produit
+      </button>
+      <button class="btn btn-secondary" (click)="exportToCSV()">
+        <i class="fas fa-download"></i> Exporter CSV
+      </button>
+      <!-- Reset demo products to force seeded images (clears localStorage) -->
+      <button class="btn btn-warning" (click)="resetDemoProducts()" title="Réinitialiser les produits demo">
+        <i class="fas fa-undo"></i> Réinitialiser
+      </button>
+    </div>
+  </div>
+
+  <!-- Statistiques -->
+  <div class="stats-grid">
+    <div class="stat-card">
+      <div class="stat-icon">
+        <i class="fas fa-boxes"></i>
+      </div>
+      <div class="stat-info">
+        <h3>Total Produits</h3>
+        <h2>{{ totalProducts }}</h2>
+      </div>
+    </div>
+    
+    <div class="stat-card">
+      <div class="stat-icon">
+        <i class="fas fa-check-circle"></i>
+      </div>
+      <div class="stat-info">
+        <h3>En Stock</h3>
+        <h2>{{ totalInStock }}</h2>
+      </div>
+    </div>
+    
+    <div class="stat-card">
+      <div class="stat-icon">
+        <i class="fas fa-exclamation-triangle"></i>
+      </div>
+      <div class="stat-info">
+        <h3>Stock Faible</h3>
+        <h2>{{ totalLowStock }}</h2>
+      </div>
+    </div>
+    
+    <div class="stat-card">
+      <div class="stat-icon">
+        <i class="fas fa-tags"></i>
+      </div>
+      <div class="stat-info">
+        <h3>En Solde</h3>
+        <h2>{{ totalOnSale }}</h2>
+      </div>
+    </div>
+  </div>
+
+  <!-- Barre de recherche et filtres -->
+  <div class="search-filter-bar">
+    <div class="search-box">
+      <i class="fas fa-search"></i>
+      <input 
+        type="text" 
+        placeholder="Rechercher un produit par nom, SKU, marque..." 
+        [(ngModel)]="searchQuery"
+        (keyup.enter)="applyFilters()"
+      >
+      <button class="search-btn" (click)="applyFilters()">
+        <i class="fas fa-search"></i> Rechercher
+      </button>
+    </div>
+    
+    <div class="filter-buttons">
+      <div class="filter-group">
+        <label for="categoryFilter"><i class="fas fa-filter"></i> Catégorie</label>
+        <select id="categoryFilter" [(ngModel)]="selectedCategory" (change)="applyFilters()">
+          <option value="Tous les produits">Toutes catégories</option>
+          <option *ngFor="let category of categories" [value]="category">
+            {{ category }}
+          </option>
+        </select>
+      </div>
+      
+      <div class="filter-group">
+        <label for="statusFilter"><i class="fas fa-tag"></i> Statut</label>
+        <select id="statusFilter" [(ngModel)]="selectedStatus" (change)="applyFilters()">
+          <option value="Tous">Tous les statuts</option>
+          <option value="in-stock">En stock</option>
+          <option value="low-stock">Stock faible</option>
+          <option value="out-of-stock">Rupture</option>
+        </select>
+      </div>
+    </div>
+  </div>
+
+  <!-- Tableau des produits -->
+  <div class="products-table-container">
+    <div class="table-responsive" *ngIf="!loading; else loadingTemplate">
+      <div class="table-info">
+        <span class="product-count">{{ totalProducts }} produit(s) trouvé(s)</span>
+        <div class="table-actions">
+          <select [(ngModel)]="itemsPerPage" (change)="applyFilters()">
+            <option value="5">5 par page</option>
+            <option value="10">10 par page</option>
+            <option value="20">20 par page</option>
+            <option value="50">50 par page</option>
+          </select>
+        </div>
+      </div>
+
+      <table class="products-table">
+        <thead>
+          <tr>
+            <th>Image</th>
+            <th>Produit</th>
+            <th>Catégorie</th>
+            <th>Prix</th>
+            <th>Stock</th>
+            <th>Statut</th>
+            <th>Actions</th>
+          </tr>
+        </thead>
+        <tbody>
+          <tr *ngFor="let product of paginatedProducts">
+            <td class="thumb-cell">
+              <img class="row-thumb" [src]="getImageSrc(product)" [alt]="product.name" (error)="product.image = 'assets/products/macbook-real.svg'">
+            </td>
+            <td class="product-cell">
+              <div class="product-info">
+                <div class="product-details">
+                  <h4>
+                    {{ product.name }}
+                    <span *ngIf="product.isOnSale" class="discount-badge">-{{ product.discountPercentage }}%</span>
+                  </h4>
+                  <div class="product-meta">
+                    <span class="sku"><i class="fas fa-barcode"></i> {{ product.sku }}</span>
+                    <span class="brand"><i class="fas fa-tag"></i> {{ product.brand }}</span>
+                  </div>
+                </div>
+              </div>
+            </td>
+            <td>
+              <span class="category-tag">{{ product.category }}</span>
+            </td>
+            <td class="price-cell">
+              <div class="price-info">
+                <div class="current-price" [class.on-sale]="product.isOnSale">
+                  {{ product.price | number:'1.2-2' }} DT
+                </div>
+                <div *ngIf="product.isOnSale" class="price-details">
+                  <span class="original-price">{{ product.regularPrice | number:'1.2-2' }} DT</span>
+                  <span class="sale-badge">SOLDE</span>
+                </div>
+              </div>
+            </td>
+            <td>
+              <div class="stock-control">
+                <button 
+                  class="stock-btn minus" 
+                  (click)="updateStock(product, product.stock - 1)" 
+                  [disabled]="product.stock <= 0"
+                >
+                  <i class="fas fa-minus"></i>
+                </button>
+                <span class="stock-count">{{ product.stock }}</span>
+                <button class="stock-btn plus" (click)="updateStock(product, product.stock + 1)">
+                  <i class="fas fa-plus"></i>
+                </button>
+              </div>
+            </td>
+            <td>
+              <span class="status-badge" [class]="getStatusClass(product.status)">
+                {{ getStatusText(product.status) }}
+              </span>
+            </td>
+            <td class="action-cell">
+              <div class="action-buttons">
+                <button class="action-btn edit" (click)="openEditModal(product)" title="Modifier">
+                  <i class="fas fa-edit"></i>
+                </button>
+                <button class="action-btn delete" (click)="deleteProduct(product)" title="Supprimer">
+                  <i class="fas fa-trash"></i>
+                </button>
+                <button class="action-btn view" (click)="viewProductDetails(product)" title="Voir détails">
+                  <i class="fas fa-eye"></i>
+                </button>
+              </div>
+            </td>
+          </tr>
+        </tbody>
+      </table>
+
+      <!-- Pagination -->
+      <div class="pagination" *ngIf="totalPages > 1">
+        <button class="page-btn" (click)="goToPage(currentPage - 1)" [disabled]="currentPage === 1">
+          <i class="fas fa-chevron-left"></i>
+        </button>
+        
+        <button 
+          *ngFor="let page of getPageNumbers()" 
+          class="page-btn" 
+          [class.active]="page === currentPage"
+          (click)="goToPage(page)"
+        >
+          {{ page }}
+        </button>
+        
+        <button class="page-btn" (click)="goToPage(currentPage + 1)" [disabled]="currentPage === totalPages">
+          <i class="fas fa-chevron-right"></i>
+        </button>
+        
+        <div class="page-info">
+          Page {{ currentPage }} sur {{ totalPages }}
+        </div>
+      </div>
+    </div>
+    
+    <ng-template #loadingTemplate>
+      <div class="loading-state">
+        <div class="spinner"></div>
+        <p>Chargement des produits...</p>
+      </div>
+    </ng-template>
+  </div>
+
+  <!-- Modal d'ajout/modification -->
+  <div class="modal-overlay" *ngIf="showModal" (click)="closeModal()">
+    <div class="modal-content" (click)="$event.stopPropagation()">
+      <div class="modal-header">
+        <h2>{{ modalTitle }}</h2>
+        <button class="modal-close" (click)="closeModal()">
+          <i class="fas fa-times"></i>
+        </button>
+      </div>
+      
+      <form [formGroup]="productForm" (ngSubmit)="saveProduct()">
+        <div class="modal-body">
+          <!-- Section Image -->
+          <div class="form-section">
+            <h3><i class="fas fa-image"></i> Image du produit</h3>
+            <div class="image-upload-container">
+              <div class="upload-area" (click)="triggerFileInput()">
+                <div *ngIf="!imagePreview" class="upload-placeholder">
+                  <i class="fas fa-cloud-upload-alt"></i>
+                  <p>Cliquez pour télécharger une image</p>
+                  <span>JPG, PNG, WEBP (max. 5MB)</span>
+                </div>
+                <img *ngIf="imagePreview" [src]="imagePreview" alt="Aperçu de l'image">
+              </div>
+              <input 
+                type="file" 
+                id="productImage" 
+                accept="image/*" 
+                (change)="onFileSelected($event)" 
+                style="display: none;"
+              >
+            </div>
+          </div>
+
+          <!-- Section Informations de base -->
+          <div class="form-section">
+            <h3><i class="fas fa-info-circle"></i> Informations de base</h3>
+            <div class="form-row">
+              <div class="form-group">
+                <label for="productName">Nom du produit *</label>
+                <input 
+                  type="text" 
+                  id="productName" 
+                  formControlName="name" 
+                  placeholder="Ex: iPhone 14 Pro"
+                  [class.error]="productForm.get('name')?.invalid && productForm.get('name')?.touched"
+                >
+                <div class="error-message" *ngIf="productForm.get('name')?.invalid && productForm.get('name')?.touched">
+                  Le nom est requis (minimum 3 caractères)
+                </div>
+              </div>
+              
+              <div class="form-group">
+                <label for="productSku">SKU (Code produit) *</label>
+                <input 
+                  type="text" 
+                  id="productSku" 
+                  formControlName="sku" 
+                  placeholder="Ex: APP-IPH14-PRO-256"
+                  [class.error]="productForm.get('sku')?.invalid && productForm.get('sku')?.touched"
+                >
+                <div class="error-message" *ngIf="productForm.get('sku')?.invalid && productForm.get('sku')?.touched">
+                  Le SKU est requis
+                </div>
+              </div>
+            </div>
+
+            <div class="form-row">
+              <div class="form-group">
+                <label for="productBrand">Marque *</label>
+                <input 
+                  type="text" 
+                  id="productBrand" 
+                  formControlName="brand" 
+                  placeholder="Ex: Apple"
+                  [class.error]="productForm.get('brand')?.invalid && productForm.get('brand')?.touched"
+                >
+                <div class="error-message" *ngIf="productForm.get('brand')?.invalid && productForm.get('brand')?.touched">
+                  La marque est requise
+                </div>
+              </div>
+              
+              <div class="form-group">
+                <label for="productCategory">Catégorie *</label>
+                <select 
+                  id="productCategory" 
+                  formControlName="category"
+                  [class.error]="productForm.get('category')?.invalid && productForm.get('category')?.touched"
+                >
+                  <option value="">Sélectionner une catégorie</option>
+                  <option *ngFor="let category of categories" [value]="category">{{ category }}</option>
+                </select>
+                <div class="error-message" *ngIf="productForm.get('category')?.invalid && productForm.get('category')?.touched">
+                  La catégorie est requise
+                </div>
+              </div>
+            </div>
+          </div>
+
+          <!-- Section Prix et Stock -->
+          <div class="form-section">
+            <h3><i class="fas fa-money-bill-wave"></i> Prix et Stock (DT)</h3>
+            <div class="form-row">
+              <div class="form-group">
+                <label for="regularPrice">Prix normal (TND) *</label>
+                <input 
+                  type="number" 
+                  id="regularPrice" 
+                  formControlName="regularPrice" 
+                  step="0.01" 
+                  min="0"
+                  [class.error]="productForm.get('regularPrice')?.invalid && productForm.get('regularPrice')?.touched"
+                >
+                <div class="error-message" *ngIf="productForm.get('regularPrice')?.invalid && productForm.get('regularPrice')?.touched">
+                  Le prix est requis et doit être positif
+                </div>
+              </div>
+              
+              <div class="form-group">
+                <label for="stock">Quantité en stock *</label>
+                <input 
+                  type="number" 
+                  id="stock" 
+                  formControlName="stock" 
+                  min="0"
+                  [class.error]="productForm.get('stock')?.invalid && productForm.get('stock')?.touched"
+                >
+                <div class="error-message" *ngIf="productForm.get('stock')?.invalid && productForm.get('stock')?.touched">
+                  La quantité est requise et doit être positive
+                </div>
+              </div>
+            </div>
+
+            <div class="form-row">
+              <div class="form-group">
+                <label for="productStatus">Statut du stock *</label>
+                <select 
+                  id="productStatus" 
+                  formControlName="status"
+                  [class.error]="productForm.get('status')?.invalid && productForm.get('status')?.touched"
+                >
+                  <option value="in-stock">En stock</option>
+                  <option value="low-stock">Stock faible</option>
+                  <option value="out-of-stock">Rupture de stock</option>
+                </select>
+              </div>
+            </div>
+
+            <!-- Section Solde -->
+            <div class="sale-section">
+              <div class="sale-toggle">
+                <label class="checkbox-label">
+                  <input type="checkbox" formControlName="isOnSale">
+                  <span class="checkmark"></span>
+                  Mettre ce produit en solde
+                </label>
+              </div>
+              
+              <div class="sale-fields" *ngIf="productForm.get('isOnSale')?.value">
+                <div class="form-row">
+                  <div class="form-group">
+                    <label for="discountPercentage">Pourcentage de réduction (%)</label>
+                    <input 
+                      type="number" 
+                      id="discountPercentage" 
+                      formControlName="discountPercentage" 
+                      min="0" 
+                      max="100" 
+                      step="1"
+                    >
+                  </div>
+                  
+                  <div class="form-group">
+                    <label>Prix de vente (avec solde)</label>
+                    <div class="sale-price-display">
+                      {{ (productForm.get('salePrice')?.value || 0) | number:'1.2-2' }} DT
+                    </div>
+                    <small class="price-note">
+                      Prix calculé automatiquement
+                    </small>
+                  </div>
+                </div>
+              </div>
+            </div>
+          </div>
+
+          <!-- Section Description -->
+          <div class="form-section">
+            <h3><i class="fas fa-align-left"></i> Description</h3>
+            <div class="form-group full-width">
+              <label for="productDescription">Description détaillée *</label>
+              <textarea 
+                id="productDescription" 
+                formControlName="description" 
+                rows="5" 
+                placeholder="Décrivez le produit en détail..."
+                [class.error]="productForm.get('description')?.invalid && productForm.get('description')?.touched"
+              ></textarea>
+              <div class="error-message" *ngIf="productForm.get('description')?.invalid && productForm.get('description')?.touched">
+                La description est requise
+              </div>
+            </div>
+          </div>
+        </div>
+        
+        <div class="modal-footer">
+          <button type="button" class="btn btn-cancel" (click)="closeModal()">
+            Annuler
+          </button>
+          <button 
+            type="submit" 
+            class="btn btn-save" 
+            [disabled]="productForm.invalid || loading"
+          >
+            <span *ngIf="loading" class="spinner-small"></span>
+            {{ isEditing ? 'Mettre à jour' : 'Créer le produit' }}
+          </button>
+        </div>
+      </form>
+    </div>
+  </div>
+</div>

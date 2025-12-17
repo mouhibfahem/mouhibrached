@@ -1,0 +1,29 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 240 320" width="400" height="300">
+  <defs>
+    <linearGradient id="bg" x1="0" x2="1">
+      <stop offset="0" stop-color="#fff"/>
+      <stop offset="1" stop-color="#f3f4f6"/>
+    </linearGradient>
+    <linearGradient id="screenBg" x1="0" x2="1">
+      <stop offset="0" stop-color="#0b1220"/>
+      <stop offset="1" stop-color="#12243b"/>
+    </linearGradient>
+  </defs>
+  <rect width="100%" height="100%" fill="#fbfbfc"/>
+
+  <rect x="60" y="24" width="120" height="220" rx="20" fill="#0f1724" stroke="#c7cdd6" stroke-width="1.5"/>
+  <rect x="68" y="40" width="104" height="188" rx="12" fill="url(#screenBg)" />
+
+  <!-- small UI mock -->
+  <g opacity="0.9">
+    <rect x="80" y="52" width="80" height="16" rx="4" fill="#1e293b" />
+    <rect x="80" y="74" width="64" height="10" rx="3" fill="#3b82f6" />
+    <rect x="80" y="92" width="88" height="10" rx="3" fill="#93c5fd" />
+    <rect x="80" y="110" width="88" height="10" rx="3" fill="#bfdbfe" />
+  </g>
+
+  <!-- camera dot -->
+  <circle cx="120" cy="36" r="3" fill="#d1d5db" />
+
+  <text x="120" y="288" font-size="16" text-anchor="middle" font-family="Arial" fill="#111">iPhone 14</text>
+</svg>

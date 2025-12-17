@@ -1,0 +1,200 @@
+<!-- Dashboard main content moved here from dashboard.component.html -->
+<!-- Statistics Cards -->
+<section class="stats-cards">
+  <div class="stat-card sales">
+    <div class="stat-icon"><i class="fas fa-shopping-bag"></i></div>
+    <div class="stat-info">
+      <h3>Ventes Totales</h3>
+      <h2>{{dashboardData.sales.toLocaleString('fr-FR')}} DT</h2>
+      <p class="stat-change positive"><i class="fas fa-arrow-up"></i> 12% ce mois</p>
+    </div>
+  </div>
+  <div class="stat-card orders">
+    <div class="stat-icon"><i class="fas fa-clipboard-list"></i></div>
+    <div class="stat-info">
+      <h3>Commandes</h3>
+      <h2>{{dashboardData.orders.toLocaleString('fr-FR')}}</h2>
+      <p class="stat-change positive"><i class="fas fa-arrow-up"></i> 8% ce mois</p>
+    </div>
+  </div>
+  <div class="stat-card customers">
+    <div class="stat-icon"><i class="fas fa-users"></i></div>
+    <div class="stat-info">
+      <h3>Clients</h3>
+      <h2>{{dashboardData.customers.toLocaleString('fr-FR')}}</h2>
+      <p class="stat-change positive"><i class="fas fa-arrow-up"></i> 5% ce mois</p>
+    </div>
+  </div>
+  <div class="stat-card revenue">
+    <div class="stat-icon"><i class="fas fa-money-bill-wave"></i></div>
+    <div class="stat-info">
+      <h3>Revenu Moyen</h3>
+      <h2>{{dashboardData.averageRevenue.toFixed(2)}} DT</h2>
+      <p class="stat-change negative"><i class="fas fa-arrow-down"></i> 2% ce mois</p>
+    </div>
+  </div>
+</section>
+
+<!-- Charts Section -->
+<section class="charts-section">
+  <div class="chart-container">
+    <div class="chart-header">
+      <h3>Ventes Mensuelles</h3>
+      <select class="chart-select" [(ngModel)]="salesFilter" (change)="onSalesFilterChange(salesFilter)">
+        <option>Cette année</option>
+        <option>L'année dernière</option>
+        <option>Tous les temps</option>
+      </select>
+    </div>
+    <div class="chart-bars">
+      <div *ngFor="let sale of dashboardData.monthlySales" class="bar-container">
+        <div class="bar"
+             [style.height]="getSalesChartHeight(sale.amount)"
+             [title]="getFormattedAmount(sale.amount)">
+          <div class="bar-value">{{getFormattedAmount(sale.amount)}}</div>
+        </div>
+        <div class="month-info">
+          <span class="month-label">{{sale.month}}</span>
+          <span class="month-growth" [class.positive]="sale.growth >= 0" [class.negative]="sale.growth < 0">
+            <i class="fas" [class.fa-arrow-up]="sale.growth >= 0" [class.fa-arrow-down]="sale.growth < 0"></i>
+            {{sale.growth >= 0 ? '+' : ''}}{{sale.growth}}%
+          </span>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <div class="chart-container">
+    <div class="chart-header">
+      <h3>Top Catégories</h3>
+      <select class="chart-select" [(ngModel)]="categoriesFilter" (change)="onCategoriesFilterChange(categoriesFilter)">
+        <option>Ce mois</option>
+        <option>Le mois dernier</option>
+        <option>Ce trimestre</option>
+      </select>
+    </div>
+    <div class="categories-chart">
+      <div *ngFor="let category of dashboardData.topCategories" class="category-item">
+        <div class="category-info">
+          <span class="category-name">{{category.name}}</span>
+          <span class="category-value">{{category.value.toLocaleString('fr-FR')}} DT</span>
+        </div>
+        <div class="progress-container">
+          <div class="progress-bar">
+            <div class="progress" [style.width]="category.percentage + '%'"></div>
+          </div>
+          <span class="percentage">{{category.percentage}}%</span>
+        </div>
+      </div>
+    </div>
+  </div>
+</section>
+
+<!-- Recent Orders and Top Products -->
+<section class="tables-section">
+  <div class="table-container">
+    <div class="table-header">
+      <h3>Commandes Récentes</h3>
+      <div class="table-actions">
+        <button class="action-btn" (click)="simulateNewOrder()">
+          <i class="fas fa-plus"></i> Simuler une commande
+        </button>
+        <a routerLink="/dashboard/orders" class="view-all" (click)="viewAllOrders(); $event.preventDefault()">
+          Voir tout <i class="fas fa-arrow-right"></i>
+        </a>
+      </div>
+    </div>
+    <div class="table-responsive">
+      <table class="data-table">
+        <thead>
+          <tr>
+            <th>ID Commande</th>
+            <th>Client</th>
+            <th>Date</th>
+            <th>Montant</th>
+            <th>Statut</th>
+          </tr>
+        </thead>
+        <tbody>
+          <tr *ngFor="let order of dashboardData.recentOrders">
+            <td><strong>{{order.id}}</strong></td>
+            <td>{{order.customer}}</td>
+            <td>{{order.date}}</td>
+            <td class="amount">{{order.amount.toLocaleString('fr-FR')}} DT</td>
+            <td>
+              <span class="status" [class.delivered]="order.status==='delivered'"
+                                   [class.pending]="order.status==='pending'"
+                                   [class.processing]="order.status==='processing'"
+                                   [class.cancelled]="order.status==='cancelled'">
+                {{getStatusText(order.status)}}
+              </span>
+            </td>
+          </tr>
+        </tbody>
+      </table>
+    </div>
+  </div>
+
+  <div class="table-container">
+    <div class="table-header">
+      <h3>Produits Populaires</h3>
+      <div class="table-actions">
+        <button class="action-btn" (click)="simulateStockUpdate()">
+          <i class="fas fa-sync"></i> Mettre à jour le stock
+        </button>
+        <a routerLink="/dashboard/produit" class="view-all" (click)="viewAllProducts(); $event.preventDefault()">
+          Voir tout <i class="fas fa-arrow-right"></i>
+        </a>
+      </div>
+    </div>
+    <div class="table-responsive">
+      <table class="data-table">
+        <thead>
+          <tr>
+            <th>Produit</th>
+            <th>Catégorie</th>
+            <th>Prix</th>
+            <th>Ventes</th>
+            <th>Stock</th>
+          </tr>
+        </thead>
+        <tbody>
+          <tr *ngFor="let product of dashboardData.popularProducts">
+            <td>
+              <div style="display:flex;align-items:center;gap:12px;">
+                <img *ngIf="product.imageUrl; else placeholder" [src]="product.imageUrl" alt="{{product.name}}" class="product-thumb" />
+                <ng-template #placeholder>
+                  <div class="product-thumb placeholder"></div>
+                </ng-template>
+                <strong>{{product.name}}</strong>
+              </div>
+            </td>
+            <td>{{product.category}}</td>
+            <td class="amount">{{product.price.toLocaleString('fr-FR')}} DT</td>
+            <td>{{product.sales.toLocaleString('fr-FR')}}</td>
+            <td>
+              <span class="stock" [class.in-stock]="product.stock==='in-stock'"
+                                 [class.low-stock]="product.stock==='low-stock'"
+                                 [class.out-of-stock]="product.stock==='out-of-stock'">
+                {{getStockText(product.stock)}}
+              </span>
+            </td>
+          </tr>
+        </tbody>
+      </table>
+    </div>
+  </div>
+</section>
+
+<!-- Quick Stats -->
+<section class="quick-stats">
+  <div *ngFor="let stat of quickStats" class="quick-stat">
+    <div class="quick-stat-icon">
+      <i class="fas" [class]="stat.icon"></i>
+    </div>
+    <div class="quick-stat-content">
+      <h4>{{stat.title}}</h4>
+      <p>{{stat.value}}</p>
+    </div>
+  </div>
+</section>

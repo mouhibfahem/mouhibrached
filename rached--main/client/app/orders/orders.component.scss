@@ -1,0 +1,17 @@
+/* Minimal styles for orders page */
+.page.orders-page { padding: 1rem; }
+.page-header { display:flex; justify-content:space-between; align-items:center; margin-bottom:1rem }
+.orders-table { width:100%; border-collapse: collapse; }
+.orders-table th, .orders-table td { padding: 8px 12px; border-bottom: 1px solid #eee; }
+.btn { padding:6px 10px; border-radius:4px }
+.btn-primary { background:#6b4b2f; color:#fff; border:none }
+.btn-danger { background:#c94a3e; color:#fff; border:none }
+.btn-secondary { background:#f0f0f0; border:none }
+.modal { position:fixed; inset:0; display:flex; align-items:center; justify-content:center; background:rgba(0,0,0,0.4); }
+.modal-content { background:#fff; padding:16px; border-radius:8px; width:720px; max-width:96%; }
+.items-table { width:100%; border-collapse: collapse; margin-bottom:8px }
+.items-table th, .items-table td { padding:6px; border-bottom:1px solid #eee }
+.form-row { margin-bottom:10px }
+.modal-actions { display:flex; gap:8px; justify-content:flex-end }
+.btn-sm { padding:4px 8px; font-size:13px }
+

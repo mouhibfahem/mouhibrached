@@ -1,0 +1,45 @@
+<div class="page settings-page">
+  <h2>Paramètres</h2>
+  <div class="settings-grid">
+    <div class="card">
+      <h3>Apparence</h3>
+      <div class="form-row">
+        <label>Mode sombre</label>
+        <button class="toggle-btn" (click)="toggleDarkMode()">{{ darkMode ? 'Désactiver' : 'Activer' }}</button>
+      </div>
+    </div>
+
+    <div class="card">
+      <h3>Profil administrateur</h3>
+      <p class="muted">Si vous n'êtes pas connecté, vous pouvez sauvegarder un nom/mot de passe <strong>localement</strong> (ne modifie pas la base distante).</p>
+      <div class="form-row">
+        <label>Nom du site</label>
+        <input [(ngModel)]="siteName" name="siteNameLocal" />
+        <div><button class="action-btn" (click)="saveSiteNameLocal()">Enregistrer le nom localement</button></div>
+      </div>
+
+      <div class="form-row">
+        <label>Nom affiché</label>
+        <input [(ngModel)]="displayName" name="displayName" />
+      </div>
+      <div class="form-row">
+        <label>Email</label>
+        <input [(ngModel)]="email" name="email" disabled />
+      </div>
+      <div class="form-row">
+        <label>Nouveau mot de passe</label>
+        <input type="password" [(ngModel)]="newPassword" name="newPassword" />
+      </div>
+      <div class="form-row">
+        <label>Confirmer mot de passe</label>
+        <input type="password" [(ngModel)]="confirmPassword" name="confirmPassword" />
+      </div>
+      <div class="form-row">
+        <div style="display:flex;gap:8px;flex-wrap:wrap;">
+          <button class="action-btn" (click)="saveProfile()">Enregistrer (sur le serveur)</button>
+          <button class="action-btn" (click)="saveAdminLocal()">Enregistrer localement</button>
+        </div>
+      </div>
+    </div>
+  </div>
+</div>

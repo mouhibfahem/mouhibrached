@@ -1,0 +1,86 @@
+<div class="page orders-page">
+  <div class="page-header">
+    <h2>Commandes</h2>
+    <div class="actions">
+      <button class="btn btn-primary" (click)="openAddOrder()"><i class="fas fa-plus"></i> Nouvelle commande</button>
+    </div>
+  </div>
+
+  <p *ngIf="!loading && orders.length === 0">Aucune commande trouvée.</p>
+  <p *ngIf="loading">Chargement...</p>
+
+  <table class="table orders-table" *ngIf="!loading && orders.length">
+    <thead>
+      <tr>
+        <th>Order</th>
+        <th>Client</th>
+        <th>Total</th>
+        <th>Statut</th>
+        <th>Date</th>
+        <th>Actions</th>
+      </tr>
+    </thead>
+    <tbody>
+      <tr *ngFor="let o of orders">
+        <td>{{ o.orderNumber }}</td>
+        <td>{{ o.customerName }}</td>
+        <td>{{ o.total | number:'1.2-2' }} DT</td>
+        <td>{{ o.status }}</td>
+        <td>{{ o.createdAt | date:'shortDate' }}</td>
+        <td>
+          <button class="btn btn-sm btn-secondary" (click)="openEditOrder(o)"><i class="fas fa-edit"></i></button>
+          <button class="btn btn-sm btn-danger" (click)="deleteOrder(o)"><i class="fas fa-trash"></i></button>
+        </td>
+      </tr>
+    </tbody>
+  </table>
+
+  <!-- Modal -->
+  <div class="modal" *ngIf="showModal">
+    <div class="modal-content">
+      <h3>{{ isEditing ? 'Modifier la commande' : 'Nouvelle commande' }}</h3>
+      <div class="form-row">
+        <label>Client</label>
+        <input [(ngModel)]="orderForm.customerName" placeholder="Nom client" />
+      </div>
+
+      <div class="form-row">
+        <label>Articles</label>
+        <table class="items-table">
+          <thead>
+            <tr><th>Nom</th><th>Quantité</th><th>Prix</th><th></th></tr>
+          </thead>
+          <tbody>
+            <tr *ngFor="let it of orderForm.items; let i = index">
+              <td><input [(ngModel)]="it.name" /></td>
+              <td><input type="number" min="1" [(ngModel)]="it.quantity" (change)="orderForm.total = calculateTotal()" /></td>
+              <td><input type="number" min="0" [(ngModel)]="it.price" (change)="orderForm.total = calculateTotal()" /></td>
+              <td><button class="btn btn-sm" (click)="removeItemRow(i)">Supprimer</button></td>
+            </tr>
+          </tbody>
+        </table>
+        <button class="btn btn-sm" (click)="addItemRow()">Ajouter un article</button>
+      </div>
+
+      <div class="form-row">
+        <label>Statut</label>
+        <select [(ngModel)]="orderForm.status">
+          <option value="pending">pending</option>
+          <option value="paid">paid</option>
+          <option value="shipped">shipped</option>
+          <option value="cancelled">cancelled</option>
+        </select>
+      </div>
+
+      <div class="form-row">
+        <label>Total: </label>
+        <strong>{{ calculateTotal() | number:'1.2-2' }} DT</strong>
+      </div>
+
+      <div class="modal-actions">
+        <button class="btn btn-primary" (click)="saveOrder()">{{ isEditing ? 'Enregistrer' : 'Créer' }}</button>
+        <button class="btn" (click)="closeModal()">Annuler</button>
+      </div>
+    </div>
+  </div>
+</div>

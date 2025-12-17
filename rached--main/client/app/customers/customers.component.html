@@ -1,0 +1,28 @@
+<div class="page customers-page">
+  <h2>Clients</h2>
+
+  <div class="card mb-3 p-3">
+    <h4>Ajouter un client</h4>
+    <form (ngSubmit)="addCustomer()">
+      <div class="mb-2">
+        <input class="form-control" placeholder="Nom" [(ngModel)]="newCustomer.name" name="name" required />
+      </div>
+      <div class="mb-2">
+        <input class="form-control" placeholder="Email" [(ngModel)]="newCustomer.email" name="email" required />
+      </div>
+      <div class="mb-2">
+        <input class="form-control" placeholder="Téléphone" [(ngModel)]="newCustomer.phone" name="phone" />
+      </div>
+      <div class="mb-2">
+        <input class="form-control" placeholder="Adresse" [(ngModel)]="newCustomer.address" name="address" />
+      </div>
+      <button class="btn btn-primary" type="submit">Ajouter</button>
+    </form>
+  </div>
+
+  <p *ngIf="!loading && customers.length === 0">Aucun client trouvé.</p>
+  <p *ngIf="loading">Chargement...</p>
+  <ul *ngIf="!loading && customers.length">
+    <li *ngFor="let c of customers">{{ c.name }} — {{ c.email }}<br/><small>{{ c.phone }} — {{ c.address }}</small></li>
+  </ul>
+</div>
