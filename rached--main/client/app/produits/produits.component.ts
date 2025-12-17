@@ -152,129 +152,109 @@ export class ProduitsComponent implements OnInit {
   
   loadProducts(): void {
     this.loading = true;
-    
-    // Récupérer les produits depuis le service
-    const productsFromService = this.productService.getProducts();
-    
-    if (productsFromService && productsFromService.length > 0) {
-      this.products = productsFromService;
-      this.filteredProducts = [...this.products];
-      this.updatePagination();
-      this.loading = false;
-    } else {
-      // Si le service est vide, charger les données de démo
-      setTimeout(() => {
-        this.products = [
-          {
-            id: 1,
-            name: 'MacBook Pro M2 14"',
-            category: 'Ordinateurs',
-            price: 1899,
-            regularPrice: 2199,
-            salePrice: 1899,
-            stock: 25,
-            sales: 342,
-            status: 'in-stock',
-            image: 'assets/products/macbook-real.svg',
-            description: 'Ordinateur portable Apple avec processeur M2, 16GB RAM, 512GB SSD',
-            lastUpdated: '2024-01-15',
-            sku: 'APP-MBP-M2-14-512',
-            brand: 'Apple',
-            rating: 4.8,
-            discountPercentage: 15,
-            isOnSale: true
-          },
-          {
-            id: 2,
-            name: 'iPhone 14 Pro',
-            category: 'Téléphones',
-            price: 1199,
-            regularPrice: 1299,
-            salePrice: 1199,
-            stock: 8,
-            sales: 298,
-            status: 'low-stock',
-            image: 'assets/products/iphone-real.svg',
-            description: 'Smartphone Apple iPhone 14 Pro 256GB, écran Super Retina XDR',
-            lastUpdated: '2024-01-10',
-            sku: 'APP-IPH14-PRO-256',
-            brand: 'Apple',
-            rating: 4.7,
-            discountPercentage: 8,
-            isOnSale: true
-          },
-          {
-            id: 3,
-            name: 'PlayStation 5',
-            category: 'Gaming',
-            price: 549,
-            regularPrice: 549,
-            salePrice: 0,
-            stock: 15,
-            sales: 176,
-            status: 'in-stock',
-            image: 'assets/products/ps5-real.svg',
-            description: 'Console de jeu Sony PlayStation 5 Edition Standard',
-            lastUpdated: '2024-01-12',
-            sku: 'SONY-PS5-STD',
-            brand: 'Sony',
-            rating: 4.9,
-            discountPercentage: 0,
-            isOnSale: false
-          },
-          {
-            id: 4,
-            name: 'Samsung Galaxy S23 Ultra',
-            category: 'Téléphones',
-            price: 1199,
-            regularPrice: 1199,
-            salePrice: 0,
-            stock: 0,
-            sales: 189,
-            status: 'out-of-stock',
-            image: 'assets/products/samsung-real.svg',
-            description: 'Smartphone Samsung Galaxy S23 Ultra 256GB, appareil photo 200MP',
-            lastUpdated: '2024-01-05',
-            sku: 'SAM-S23-ULTRA-256',
-            brand: 'Samsung',
-            rating: 4.6,
-            discountPercentage: 0,
-            isOnSale: false
-          },
-          {
-            id: 5,
-            name: 'iPad Pro M1 11"',
-            category: 'Tablettes',
-            price: 999,
-            regularPrice: 1099,
-            salePrice: 999,
-            stock: 12,
-            sales: 198,
-            status: 'in-stock',
-            image: 'assets/products/ipad-real.svg',
-            description: 'Tablette Apple iPad Pro 11" avec processeur M1, 128GB',
-            lastUpdated: '2024-01-08',
-            sku: 'APP-IPAD-PRO-11-128',
-            brand: 'Apple',
-            rating: 4.7,
-            discountPercentage: 10,
-            isOnSale: true
-          }
-        ];
-        
-        // Sauvegarder les produits dans le service
-        this.products.forEach(product => {
-          const existingProduct = this.productService.getProductById(product.id);
-          if (!existingProduct) {
-            this.productService.addProduct(product);
-          }
+
+    // Prefer server products when available, fallback to local/demo
+    this.productService.fetchProductsFromServer().subscribe(serverProducts => {
+      if (serverProducts && serverProducts.length > 0) {
+        // Map server product shape to client Product interface
+        this.products = serverProducts.map((sp: any, idx: number) => {
+          const qty = typeof sp.quantity === 'number' ? sp.quantity : (typeof sp.stock === 'number' ? sp.stock : (sp.stock && !isNaN(Number(sp.stock)) ? Number(sp.stock) : 0));
+          return {
+            id: idx + 1,
+            name: sp.name || 'Produit',
+            category: sp.category || 'Autre',
+            price: sp.price || 0,
+            regularPrice: sp.price || 0,
+            salePrice: sp.salePrice || 0,
+            stock: qty,
+            sales: sp.sales || 0,
+            status: (qty === 0) ? 'out-of-stock' : (qty <= 10 ? 'low-stock' : 'in-stock'),
+            image: sp.imageUrl || this.getDefaultImageByCategory(sp.category),
+            description: sp.description || '',
+            lastUpdated: sp.createdAt ? new Date(sp.createdAt).toISOString().split('T')[0] : new Date().toISOString().split('T')[0],
+            sku: sp.sku || '',
+            brand: sp.brand || '',
+            rating: sp.rating || 4.5,
+            discountPercentage: sp.discountPercentage || 0,
+            isOnSale: sp.isOnSale || false
+          } as Product;
         });
-        
+
+        // update local service cache as well
+        this.products.forEach(p => this.productService.addProduct(p));
+
         this.filteredProducts = [...this.products];
         this.updatePagination();
         this.loading = false;
-      }, 1500);
-    }
+        return;
+      }
+
+      // fallback to local/demo if server returns nothing
+      const productsFromService = this.productService.getProducts();
+
+      if (productsFromService && productsFromService.length > 0) {
+        this.products = productsFromService;
+        this.filteredProducts = [...this.products];
+        this.updatePagination();
+        this.loading = false;
+      } else {
+        // Si le service est vide, charger les données de démo
+        setTimeout(() => {
+          this.products = [
+            {
+              id: 1,
+              name: 'MacBook Pro M2 14"',
+              category: 'Ordinateurs',
+              price: 1899,
+              regularPrice: 2199,
+              salePrice: 1899,
+              stock: 25,
+              sales: 342,
+              status: 'in-stock',
+              image: 'assets/products/macbook-real.svg',
+              description: 'Ordinateur portable Apple avec processeur M2, 16GB RAM, 512GB SSD',
+              lastUpdated: '2024-01-15',
+              sku: 'APP-MBP-M2-14-512',
+              brand: 'Apple',
+              rating: 4.8,
+              discountPercentage: 15,
+              isOnSale: true
+            },
+            {
+              id: 2,
+              name: 'iPhone 14 Pro',
+              category: 'Téléphones',
+              price: 1199,
+              regularPrice: 1299,
+              salePrice: 1199,
+              stock: 8,
+              sales: 298,
+              status: 'low-stock',
+              image: 'assets/products/iphone-real.svg',
+              description: 'Smartphone Apple iPhone 14 Pro 256GB, écran Super Retina XDR',
+              lastUpdated: '2024-01-10',
+              sku: 'APP-IPH14-PRO-256',
+              brand: 'Apple',
+              rating: 4.7,
+              discountPercentage: 8,
+              isOnSale: true
+            }
+          ];
+
+          // Sauvegarder les produits dans le service
+          this.products.forEach(product => {
+            const existingProduct = this.productService.getProductById(product.id);
+            if (!existingProduct) {
+              this.productService.addProduct(product);
+            }
+          });
+
+          this.filteredProducts = [...this.products];
+          this.updatePagination();
+          this.loading = false;
+        }, 1500);
+      }
+    });
   }
   
   applyFilters(): void {
@@ -492,8 +472,8 @@ export class ProduitsComponent implements OnInit {
     
     this.loading = true;
 
-    // If user selected a file, try to upload to backend first
-    const tryUploadToServer = !!this.selectedFile;
+    // Always attempt to save on server first; fallback to local if server is unreachable
+    const tryUploadToServer = true;
 
     const performLocalSave = () => {
       // existing simulated local save flow
@@ -600,9 +580,9 @@ export class ProduitsComponent implements OnInit {
             price: serverProduct.price,
             regularPrice: serverProduct.price,
             salePrice: 0,
-            stock: serverProduct.stock || 0,
+            stock: serverProduct.quantity || serverProduct.stock || 0,
             sales: serverProduct.sales || 0,
-            status: serverProduct.stock === 0 ? 'out-of-stock' : 'in-stock',
+            status: (serverProduct.quantity === 0 || serverProduct.stock === 0) ? 'out-of-stock' : ( (serverProduct.quantity && serverProduct.quantity <= 10) || serverProduct.stock === 'low-stock' ? 'low-stock' : 'in-stock' ),
             image: serverProduct.imageUrl || this.getDefaultImageByCategory(serverProduct.category),
             description: serverProduct.description || '',
             lastUpdated: new Date().toISOString().split('T')[0],
@@ -734,7 +714,7 @@ export class ProduitsComponent implements OnInit {
     if (!candidate) return 'assets/products/macbook.svg';
 
     const img = candidate.toString();
-    if (img.startsWith('http') || img.startsWith('data:') || img.startsWith('assets/') || img.startsWith('/assets/')) {
+    if (img.startsWith('http') || img.startsWith('data:') || img.startsWith('assets/') || img.startsWith('/assets/') || img.startsWith('/uploads/')) {
       return img;
     }
 

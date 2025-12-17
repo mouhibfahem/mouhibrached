@@ -110,19 +110,16 @@ export class ProductService {
       const optimizedProducts = this.products.map(product => {
         let img = product.image || '';
 
-        // Remplacer les DataURL énormes par une image locale par défaut
-        if (img.startsWith('data:') && img.length > 100000) {
-          console.log(`⚠️ Image trop grande pour ${product.name}, remplacement par image locale par défaut`);
-          img = 'assets/products/macbook-real.svg';
+        // Keep data URLs and server uploads as valid paths. Only normalize legacy asset names.
+        // Do NOT replace long data URLs automatically — keep user-uploaded images intact.
+        if (typeof img === 'string') {
+          img = img.replace('macbook.svg', 'macbook-real.svg')
+                   .replace('iphone.svg', 'iphone-real.svg')
+                   .replace('ps5.svg', 'ps5-real.svg')
+                   .replace('samsung.svg', 'samsung-real.svg')
+                   .replace('ipad.svg', 'ipad-real.svg')
+                   .replace('default-product.jpg', 'assets/products/macbook-real.svg');
         }
-
-        // Normaliser certains anciens noms de fichiers vers les variantes "-real"
-        img = img.replace('macbook.svg', 'macbook-real.svg')
-                 .replace('iphone.svg', 'iphone-real.svg')
-                 .replace('ps5.svg', 'ps5-real.svg')
-                 .replace('samsung.svg', 'samsung-real.svg')
-                 .replace('ipad.svg', 'ipad-real.svg')
-                 .replace('default-product.jpg', 'assets/products/macbook-real.svg');
 
         return {
           ...product,
@@ -152,17 +149,19 @@ export class ProductService {
             img = this.getDefaultImageForCategory(p.category);
           }
 
-          // Si c'est juste un nom de fichier, préfixer
-          if (!img.startsWith('http') && !img.startsWith('data:') && !img.startsWith('assets/')) {
+          // Si c'est juste un nom de fichier (pas http, data, assets, ni /uploads), préfixer
+          if (!img.startsWith('http') && !img.startsWith('data:') && !img.startsWith('assets/') && !img.startsWith('/assets/') && !img.startsWith('/uploads/')) {
             img = 'assets/products/' + img;
           }
 
-          // Normaliser noms anciens -> nouveaux (-real)
-          img = img.replace('macbook.svg', 'macbook-real.svg')
-                   .replace('iphone.svg', 'iphone-real.svg')
-                   .replace('ps5.svg', 'ps5-real.svg')
-                   .replace('samsung.svg', 'samsung-real.svg')
-                   .replace('ipad.svg', 'ipad-real.svg');
+          // Normaliser noms anciens -> nouveaux (-real) (n'affecte pas /uploads/ paths)
+          if (typeof img === 'string') {
+            img = img.replace('macbook.svg', 'macbook-real.svg')
+                     .replace('iphone.svg', 'iphone-real.svg')
+                     .replace('ps5.svg', 'ps5-real.svg')
+                     .replace('samsung.svg', 'samsung-real.svg')
+                     .replace('ipad.svg', 'ipad-real.svg');
+          }
 
           return {
             ...p,

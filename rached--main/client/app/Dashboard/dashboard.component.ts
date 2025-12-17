@@ -63,7 +63,7 @@ export class DashboardComponent implements OnInit, OnDestroy {
   activeMenu = 'dashboard';
   
   // User info
-  userName = 'Alexandre Martin';
+  userName = 'Rached Ilahi';
   orderCount = 12;
   notificationCount = 5;
   searchQuery = '';
